@@ -14,6 +14,12 @@ import { KnowledgeClient } from "./knowledge.js";
 
 export type { KnowledgeResult, RepositoryKnowledge } from "./knowledge.js";
 
+export {
+  type MergeGateDecisionMatch,
+  type MergeGateIdentity,
+  matchMergeGateDecision,
+} from "./merge-gate.js";
+
 import {
   decodeExport,
   type ExportPage,
