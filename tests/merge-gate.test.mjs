@@ -117,6 +117,48 @@ test("keeps unknown bypass details unset", () => {
   );
 });
 
+test("blank timestamps do not create bypass receipts", () => {
+  const blockedGate = { ...allowedGate, status: "BLOCKED", decision: "BLOCK" };
+  for (const gate of [allowedGate, blockedGate]) {
+    for (const bypassed_at of ["", " \t\n"]) {
+      const candidate = { ...review, merge_gate: { ...gate, bypassed_at } };
+      assert.deepEqual(sdk.matchMergeGateDecision(candidate, identity), {
+        status: "MATCHED",
+        decision: gate.decision,
+        bypass: null,
+      });
+    }
+  }
+});
+
+test("an explicit bypass keeps its receipt when its timestamp is blank", () => {
+  for (const bypassed_at of ["", " \t\n"]) {
+    const bypassedGate = {
+      ...allowedGate,
+      status: "BYPASSED",
+      decision: "BLOCK",
+      bypassed_at,
+      merged_pull_request_number: 57,
+    };
+    assert.deepEqual(
+      sdk.matchMergeGateDecision(
+        { ...review, merge_gate: bypassedGate },
+        identity,
+      ),
+      {
+        status: "MATCHED",
+        decision: "BLOCK",
+        bypass: {
+          bypassedAt: null,
+          mergedPullRequestNumber: 57,
+          mergedByGithubUserId: null,
+          mergeCommitSha: null,
+        },
+      },
+    );
+  }
+});
+
 test("refuses evidence from a different repository", () => {
   assert.deepEqual(
     sdk.matchMergeGateDecision(review, {

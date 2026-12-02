@@ -70,7 +70,9 @@ export function matchMergeGateDecision(
   }
 
   const bypassedAt =
-    typeof gate.bypassed_at === "string" ? gate.bypassed_at : null;
+    typeof gate.bypassed_at === "string" && gate.bypassed_at.trim().length > 0
+      ? gate.bypassed_at
+      : null;
   const bypass =
     status === "BYPASSED" || bypassedAt
       ? {
