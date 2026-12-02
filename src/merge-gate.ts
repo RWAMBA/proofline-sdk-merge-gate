@@ -73,6 +73,9 @@ export function matchMergeGateDecision(
     typeof gate.bypassed_at === "string" && gate.bypassed_at.trim().length > 0
       ? gate.bypassed_at
       : null;
+  if (decision === "ALLOW" && bypassedAt !== null)
+    return { status: "UNAVAILABLE" };
+
   const bypass =
     status === "BYPASSED" || bypassedAt
       ? {

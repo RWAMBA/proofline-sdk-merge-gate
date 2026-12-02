@@ -38,6 +38,20 @@ test("matches a recorded merge-gate allow for the expected identity", () => {
   );
 });
 
+test("returns unavailable when an allow carries a bypass timestamp", () => {
+  const conflictingGate = {
+    ...allowedGate,
+    bypassed_at: "2026-11-01T14:05:00Z",
+  };
+  assert.deepEqual(
+    sdk.matchMergeGateDecision(
+      { ...review, merge_gate: conflictingGate },
+      identity,
+    ),
+    { status: "UNAVAILABLE" },
+  );
+});
+
 test("matches a recorded block without a bypass", () => {
   const blockedGate = { ...allowedGate, status: "BLOCKED", decision: "BLOCK" };
   assert.deepEqual(
