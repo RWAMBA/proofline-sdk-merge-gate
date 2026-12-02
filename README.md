@@ -36,6 +36,33 @@ const repository = await client.resolveSourceRepository({
 
 A provider object ID can replace `full_name` on the same host. For later requests, use the returned Proofline `repository_id`, which also resolves on its own within the organization.
 
+## Match a recorded merge-gate decision
+
+Read a single pull request review and compare its gate with the identity your
+GitHub job expects. Use the Proofline repository UUID and the PR head SHA
+(`github.event.pull_request.head.sha` in a pull request workflow).
+
+```typescript
+import { matchMergeGateDecision } from "@proofline/sdk";
+
+const review = await client.getReview({
+  path: { org_id: organizationId, review_id: reviewId },
+});
+const match = matchMergeGateDecision(review, {
+  repositoryId,
+  pullRequestNumber,
+  headSha,
+});
+```
+
+`MATCHED` carries the recorded `ALLOW` or `BLOCK` and any bypass receipt
+separately. The gate's captured PR number can differ from the PR that merged
+at the same SHA. `MISMATCH` identifies a coordinate that differs, and
+`UNAVAILABLE` covers missing identity or decision fields, pending or superseded
+gates, and inconsistent status and decision pairs.
+An `ALLOW` match reports what the captured policy allowed at that head.
+[Merge-gate contract](https://proofline.sh/docs/sdks/#read-the-merge-gate-decision)
+
 ## Errors and refusals
 
 A refused request throws `ProoflineError` with the server problem's `status`, `type`, `title` and `detail`. When a review request creates nothing, the error also carries `refusal`, whose `reason` names the setting to change, such as `NO_LINKED_ENVIRONMENT` or `ENVIRONMENT_NOT_READY`, and `repositoryName`. A refusal that does not match the public contract keeps its status, `title` and `detail` with the type `urn:proofline:sdk:invalid-response` and no `refusal`. Any other status, such as the 402 a review request answers when credits cannot pay, is a plain problem with no `refusal`. The token is redacted from every text field, and `String(error)`, `inspect(error)` and `JSON.stringify(error)` show only the status.
